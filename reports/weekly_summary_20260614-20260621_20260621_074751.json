@@ -1,0 +1,96 @@
+{
+  "report_type": "weekly_summary",
+  "title": "周度发布汇总报告",
+  "version": "20260614-20260621",
+  "generated_at": "2026-06-21T07:47:51.073763",
+  "summary": "周度汇总: 2026-06-14 至 2026-06-21 | 发布 2 次 | 成功率 0.0% | 回滚 0 次",
+  "sections": [
+    {
+      "title": "周期概览",
+      "content": {
+        "start_date": "2026-06-14T07:47:51.073124",
+        "end_date": "2026-06-21T07:47:51.073124",
+        "total_deployments": 2,
+        "success_rate": 0.0,
+        "rollback_count": 0,
+        "status_counts": {
+          "pre_check_failed": 2
+        },
+        "channel_distribution": {
+          "normal": 2
+        }
+      }
+    },
+    {
+      "title": "发布详情",
+      "content": {
+        "deployments": [
+          {
+            "deployment_id": "DEP-20260621073641-40428357",
+            "version": "2.1.1",
+            "title": "高值耗材管理系统热修复",
+            "requester": "测试用户",
+            "channel": "normal",
+            "status": "pre_check_failed",
+            "created_at": "2026-06-20T23:36:41",
+            "risk_level": "medium"
+          },
+          {
+            "deployment_id": "DEP-20260621073454-EEF3FB00",
+            "version": "2.1.0",
+            "title": "高值耗材UDI扫码功能优化",
+            "requester": "开发组",
+            "channel": "normal",
+            "status": "pre_check_failed",
+            "created_at": "2026-06-20T23:34:54",
+            "risk_level": "medium"
+          }
+        ]
+      }
+    },
+    {
+      "title": "指标趋势",
+      "content": {
+        "success_rate": [
+          {
+            "date": "2026-06-20",
+            "value": 0.0
+          }
+        ],
+        "deployment_count": [
+          {
+            "date": "2026-06-20",
+            "value": 2
+          }
+        ],
+        "rollback_count": [
+          {
+            "date": "2026-06-20",
+            "value": 0
+          }
+        ]
+      }
+    },
+    {
+      "title": "问题汇总",
+      "content": {
+        "issues": [
+          {
+            "type": "pre_check_failed",
+            "deployment_id": "DEP-20260621073641-40428357",
+            "version": "2.1.1",
+            "title": "高值耗材管理系统热修复",
+            "time": "2026-06-20T23:36:41"
+          },
+          {
+            "type": "pre_check_failed",
+            "deployment_id": "DEP-20260621073454-EEF3FB00",
+            "version": "2.1.0",
+            "title": "高值耗材UDI扫码功能优化",
+            "time": "2026-06-20T23:34:54"
+          }
+        ]
+      }
+    }
+  ]
+}

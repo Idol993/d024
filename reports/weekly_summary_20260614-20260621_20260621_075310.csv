@@ -1,0 +1,41 @@
+﻿字段,值
+报告类型,weekly_summary
+标题,周度发布汇总报告
+版本,20260614-20260621
+生成时间,2026-06-21T07:53:10.472850
+摘要,周度汇总: 2026-06-14 至 2026-06-21 | 发布 1 次 | 成功率 0.0% | 回滚 0 次
+
+=== 周期概览 ===,
+start_date,2026-06-14T07:53:10.472186
+end_date,2026-06-21T07:53:10.472186
+total_deployments,1
+success_rate,0.0
+rollback_count,0
+status_counts.pre_check_failed,1
+channel_distribution.normal,1
+
+=== 发布详情 ===,
+deployments[0].deployment_id,DEP-20260621075205-86569699
+deployments[0].version,2.1.0
+deployments[0].title,高值耗材UDI扫码功能优化
+deployments[0].requester,开发组
+deployments[0].channel,normal
+deployments[0].status,pre_check_failed
+deployments[0].created_at,2026-06-20T23:52:05
+deployments[0].risk_level,medium
+
+=== 指标趋势 ===,
+success_rate[0].date,2026-06-20
+success_rate[0].value,0.0
+deployment_count[0].date,2026-06-20
+deployment_count[0].value,1
+rollback_count[0].date,2026-06-20
+rollback_count[0].value,0
+
+=== 问题汇总 ===,
+issues[0].type,pre_check_failed
+issues[0].deployment_id,DEP-20260621075205-86569699
+issues[0].version,2.1.0
+issues[0].title,高值耗材UDI扫码功能优化
+issues[0].time,2026-06-20T23:52:05
+

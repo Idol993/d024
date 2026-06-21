@@ -1,0 +1,54 @@
+﻿字段,值
+报告类型,weekly_summary
+标题,周度发布汇总报告
+版本,20260614-20260621
+生成时间,2026-06-21T07:47:51.073763
+摘要,周度汇总: 2026-06-14 至 2026-06-21 | 发布 2 次 | 成功率 0.0% | 回滚 0 次
+
+=== 周期概览 ===,
+start_date,2026-06-14T07:47:51.073124
+end_date,2026-06-21T07:47:51.073124
+total_deployments,2
+success_rate,0.0
+rollback_count,0
+status_counts.pre_check_failed,2
+channel_distribution.normal,2
+
+=== 发布详情 ===,
+deployments[0].deployment_id,DEP-20260621073641-40428357
+deployments[0].version,2.1.1
+deployments[0].title,高值耗材管理系统热修复
+deployments[0].requester,测试用户
+deployments[0].channel,normal
+deployments[0].status,pre_check_failed
+deployments[0].created_at,2026-06-20T23:36:41
+deployments[0].risk_level,medium
+deployments[1].deployment_id,DEP-20260621073454-EEF3FB00
+deployments[1].version,2.1.0
+deployments[1].title,高值耗材UDI扫码功能优化
+deployments[1].requester,开发组
+deployments[1].channel,normal
+deployments[1].status,pre_check_failed
+deployments[1].created_at,2026-06-20T23:34:54
+deployments[1].risk_level,medium
+
+=== 指标趋势 ===,
+success_rate[0].date,2026-06-20
+success_rate[0].value,0.0
+deployment_count[0].date,2026-06-20
+deployment_count[0].value,2
+rollback_count[0].date,2026-06-20
+rollback_count[0].value,0
+
+=== 问题汇总 ===,
+issues[0].type,pre_check_failed
+issues[0].deployment_id,DEP-20260621073641-40428357
+issues[0].version,2.1.1
+issues[0].title,高值耗材管理系统热修复
+issues[0].time,2026-06-20T23:36:41
+issues[1].type,pre_check_failed
+issues[1].deployment_id,DEP-20260621073454-EEF3FB00
+issues[1].version,2.1.0
+issues[1].title,高值耗材UDI扫码功能优化
+issues[1].time,2026-06-20T23:34:54
+

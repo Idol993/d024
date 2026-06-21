@@ -1,0 +1,464 @@
+system:
+  name: "医院高值耗材管理系统版本发布与智能回滚自动化平台"
+  version: "2.0.0"
+  environment: "production"
+  timezone: "Asia/Shanghai"
+
+database:
+  type: "sqlite"
+  path: "./data/deployment.db"
+  backup_path: "./data/backup"
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file_path: "./logs/deployment_{date}.log"
+  max_file_size: "10MB"
+  backup_count: 30
+
+notification:
+  email:
+    enabled: true
+    smtp_server: "smtp.hospital.com"
+    smtp_port: 587
+    sender: "deploy-system@hospital.com"
+  sms:
+    enabled: false
+    api_url: "https://sms.hospital.com/api/send"
+  wechat:
+    enabled: true
+    webhook_url: "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxx"
+
+pre_check:
+  enabled: true
+  timeout: 300
+  parallel: false
+  
+  udi_mapping:
+    enabled: true
+    name: "三码联动校验"
+    description: "UDI编码、医保编码与院内收费编码映射准确率检查"
+    threshold: 99.5
+    weight: 25
+    critical: true
+    database_check: true
+    sample_size: 1000
+  
+  inventory_accuracy:
+    enabled: true
+    name: "库存准确率校验"
+    description: "中心库与科室二级库账物一致性检查"
+    threshold: 99.0
+    weight: 20
+    critical: true
+    center_db: "central_inventory"
+    dept_db: "department_inventory"
+    tolerance: 0.01
+  
+  charging_interface:
+    enabled: true
+    name: "收费对接状态校验"
+    description: "HIS/EMR/医保结算接口连通性及四价统一校验"
+    threshold: 100
+    weight: 25
+    critical: true
+    interfaces:
+      - name: "HIS接口"
+        url: "http://his.hospital.com/api/health"
+        timeout: 10
+      - name: "EMR接口"
+        url: "http://emr.hospital.com/api/health"
+        timeout: 10
+      - name: "医保结算接口"
+        url: "http://medical-insurance.hospital.com/api/health"
+        timeout: 10
+    price_consistency_check: true
+  
+  udi_scan:
+    enabled: true
+    name: "UDI扫码校验"
+    description: "最小包装条码/RFID标签识别率与解析合规性检查"
+    threshold: 99.8
+    weight: 30
+    critical: true
+    sample_size: 500
+    rfid_enabled: true
+    barcode_types: ["GS1-128", "QR", "DataMatrix"]
+    parse_rules:
+      - field: "DI"
+        required: true
+        regex: "^(01)[0-9]{14}$"
+      - field: "EXPIRY"
+        required: true
+        regex: "^(17)[0-9]{6}$"
+      - field: "LOT"
+        required: false
+        regex: "^(10)[A-Za-z0-9]{1,20}$"
+      - field: "SN"
+        required: false
+        regex: "^(21)[A-Za-z0-9]{1,20}$"
+
+approval:
+  enabled: true
+  default_channel: "normal"
+  
+  channels:
+    normal:
+      name: "常规迭代发布"
+      description: "常规功能迭代、性能优化发布"
+      priority: "normal"
+      notify_all: true
+      require_all_approved: true
+      
+      flow:
+        - step: 1
+          role: "equipment_department"
+          name: "设备科审批"
+          description: "耗材准入与临床使用评估"
+          timeout: 72
+          required: true
+          voters: ["equipment_head", "clinical_engineer"]
+          min_approve: 1
+          
+        - step: 2
+          role: "procurement_finance"
+          name: "采购/财务审批"
+          description: "集采政策、计费规则与资金结算评估"
+          timeout: 72
+          required: true
+          voters: ["procurement_head", "finance_supervisor"]
+          min_approve: 1
+          
+        - step: 3
+          role: "it_department"
+          name: "信息科审批"
+          description: "系统架构、数据安全与接口评估"
+          timeout: 48
+          required: true
+          voters: ["it_director", "security_officer", "architect"]
+          min_approve: 2
+    
+    hotfix:
+      name: "紧急热修复发布"
+      description: "紧急Bug修复、安全漏洞修复、生产故障修复"
+      priority: "high"
+      notify_all: true
+      require_all_approved: false
+      allow_parallel: true
+      allow_post_sign: true
+      post_sign_timeout: 24
+      
+      flow:
+        - step: 1
+          role: "equipment_department"
+          name: "设备科审批"
+          description: "耗材准入与临床使用评估"
+          timeout: 4
+          required: true
+          voters: ["equipment_head", "clinical_engineer"]
+          min_approve: 1
+          can_delegate: true
+          
+        - step: 2
+          role: "procurement_finance"
+          name: "采购/财务审批"
+          description: "集采政策、计费规则与资金结算评估"
+          timeout: 4
+          required: true
+          voters: ["procurement_head", "finance_supervisor"]
+          min_approve: 1
+          can_delegate: true
+          
+        - step: 3
+          role: "it_department"
+          name: "信息科审批"
+          description: "系统架构、数据安全与接口评估"
+          timeout: 2
+          required: true
+          voters: ["it_director", "security_officer", "architect"]
+          min_approve: 1
+          can_delegate: true
+  
+  approvers:
+    equipment_department:
+      equipment_head:
+        name: "张主任"
+        email: "zhang@hospital.com"
+        phone: "13800138001"
+      clinical_engineer:
+        name: "李工"
+        email: "li_engineer@hospital.com"
+        phone: "13800138002"
+    
+    procurement_finance:
+      procurement_head:
+        name: "王主任"
+        email: "wang_procurement@hospital.com"
+        phone: "13800138003"
+      finance_supervisor:
+        name: "赵主管"
+        email: "zhao_finance@hospital.com"
+        phone: "13800138004"
+    
+    it_department:
+      it_director:
+        name: "陈主任"
+        email: "chen_it@hospital.com"
+        phone: "13800138005"
+      security_officer:
+        name: "刘安全"
+        email: "liu_security@hospital.com"
+        phone: "13800138006"
+      architect:
+        name: "周架构"
+        email: "zhou_arch@hospital.com"
+        phone: "13800138007"
+
+grayscale:
+  enabled: true
+  default_strategy: "department_level"
+  
+  strategies:
+    department_level:
+      name: "按科室分级灰度"
+      description: "按科室风险等级逐步放量发布"
+      auto_proceed: true
+      cool_down_period: 3600
+      
+      phases:
+        - phase: 1
+          name: "低风险科室灰度"
+          description: "普通病房、低值耗材科室"
+          departments: ["内科病房", "外科病房", "儿科病房", "妇产科病房"]
+          traffic_percentage: 10
+          duration: 3600
+          metrics_check: true
+          
+        - phase: 2
+          name: "中风险科室灰度"
+          description: "常规手术科室"
+          departments: ["普外科", "骨科", "泌尿外科", "心胸外科"]
+          traffic_percentage: 30
+          duration: 7200
+          metrics_check: true
+          
+        - phase: 3
+          name: "高风险科室灰度"
+          description: "核心手术室、介入导管室等高值耗材密集区"
+          departments: ["手术室", "介入导管室", "ICU", "CCU", "心内科导管室"]
+          traffic_percentage: 100
+          duration: 14400
+          metrics_check: true
+          full_release_after: true
+  
+  department_config:
+    "内科病房":
+      level: "low"
+      high_value_consumption: 0.1
+      critical: false
+    "外科病房":
+      level: "low"
+      high_value_consumption: 0.15
+      critical: false
+    "儿科病房":
+      level: "low"
+      high_value_consumption: 0.05
+      critical: false
+    "妇产科病房":
+      level: "low"
+      high_value_consumption: 0.08
+      critical: false
+    "普外科":
+      level: "medium"
+      high_value_consumption: 0.4
+      critical: false
+    "骨科":
+      level: "medium"
+      high_value_consumption: 0.6
+      critical: false
+    "泌尿外科":
+      level: "medium"
+      high_value_consumption: 0.3
+      critical: false
+    "心胸外科":
+      level: "medium"
+      high_value_consumption: 0.5
+      critical: false
+    "手术室":
+      level: "high"
+      high_value_consumption: 0.9
+      critical: true
+    "介入导管室":
+      level: "high"
+      high_value_consumption: 0.95
+      critical: true
+    "ICU":
+      level: "high"
+      high_value_consumption: 0.8
+      critical: true
+    "CCU":
+      level: "high"
+      high_value_consumption: 0.85
+      critical: true
+    "心内科导管室":
+      level: "high"
+      high_value_consumption: 0.92
+      critical: true
+
+monitoring:
+  enabled: true
+  interval: 300
+  data_retention: 90
+  
+  metrics:
+    udi_scan_failure_rate:
+      name: "UDI扫码失败率"
+      description: "UDI条码/RFID标签扫码识别失败率"
+      unit: "%"
+      warning_threshold: 1.0
+      critical_threshold: 3.0
+      window_size: 300
+      aggregation: "avg"
+      direction: "upper"
+      weight: 30
+    
+    cabinet_abnormal_rate:
+      name: "智能柜/出库异常率"
+      description: "智能柜操作和耗材出库异常比率"
+      unit: "%"
+      warning_threshold: 0.5
+      critical_threshold: 2.0
+      window_size: 300
+      aggregation: "avg"
+      direction: "upper"
+      weight: 25
+    
+    charging_error_rate:
+      name: "计费错误率"
+      description: "计费错误、超适应症、超价预警比率"
+      unit: "%"
+      warning_threshold: 0.3
+      critical_threshold: 1.0
+      window_size: 300
+      aggregation: "avg"
+      direction: "upper"
+      weight: 30
+    
+    system_response_time:
+      name: "系统响应时间"
+      description: "核心接口平均响应时间"
+      unit: "ms"
+      warning_threshold: 2000
+      critical_threshold: 5000
+      window_size: 300
+      aggregation: "p95"
+      direction: "upper"
+      weight: 15
+
+circuit_breaker:
+  enabled: true
+  auto_rollback: true
+  consecutive_failures: 3
+  evaluation_window: 900
+  
+  levels:
+    warning:
+      name: "预警"
+      condition: "any_warning"
+      action: "notify"
+      notify: ["it_department", "equipment_department"]
+      pause_rollout: true
+    
+    critical:
+      name: "严重"
+      condition: "any_critical"
+      action: "rollback_current"
+      notify: ["all"]
+      pause_rollout: true
+      auto_rollback: true
+    
+    disaster:
+      name: "灾难"
+      condition: "multiple_critical"
+      action: "full_rollback"
+      notify: ["all", "leadership"]
+      pause_rollout: true
+      auto_rollback: true
+      require_emergency_review: true
+
+rollback:
+  enabled: true
+  strategy: "automatic"
+  max_rollback_time: 1800
+  
+  backup:
+    enabled: true
+    pre_deployment_backup: true
+    backup_path: "./data/backup/{version}"
+    include_database: true
+    include_config: true
+    include_binaries: true
+  
+  verification:
+    enabled: true
+    health_check: true
+    smoke_test: true
+    metrics_check: true
+    timeout: 300
+
+audit:
+  enabled: true
+  log_retention: 365
+  
+  events:
+    - "deployment_request"
+    - "pre_check_start"
+    - "pre_check_result"
+    - "approval_start"
+    - "approval_action"
+    - "grayscale_start"
+    - "grayscale_phase_complete"
+    - "monitoring_alert"
+    - "circuit_breaker_triggered"
+    - "rollback_start"
+    - "rollback_complete"
+    - "deployment_complete"
+  
+  compliance_checks:
+    - name: "审批流程完整性"
+      description: "检查审批流程是否完整执行"
+      enabled: true
+    - name: "灰度策略执行"
+      description: "检查灰度发布策略是否按计划执行"
+      enabled: true
+    - name: "回滚操作合规性"
+      description: "检查回滚操作是否符合规范"
+      enabled: true
+    - name: "数据备份完整性"
+      description: "检查备份数据是否完整可用"
+      enabled: true
+
+reporting:
+  enabled: true
+  output_path: "./reports"
+  
+  templates:
+    deployment_summary:
+      name: "发布总结报告"
+      format: ["markdown", "json", "csv"]
+      include: ["overview", "pre_check", "approval", "grayscale", "monitoring", "issues"]
+    
+    compliance_audit:
+      name: "合规审计报告"
+      format: ["markdown", "json", "csv"]
+      include: ["approval_audit", "process_audit", "rollback_audit", "backup_audit"]
+    
+    post_mortem:
+      name: "故障复盘报告"
+      format: ["markdown", "json", "csv"]
+      include: ["issue_description", "timeline", "root_cause", "impact", "action_items"]
+    
+    weekly_summary:
+      name: "周度发布汇总"
+      format: ["markdown", "json", "csv"]
+      include: ["deployments", "success_rate", "rollback_count", "metrics_trend"]
